@@ -1,0 +1,80 @@
+name: Release LQA Watch
+
+on:
+  schedule:
+    # Check once daily at 09:00 UTC for new Google Antigravity Desktop releases
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Run even if a report for the latest version already exists'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check latest Antigravity Desktop version
+        id: check
+        run: |
+          VERSION=$(curl -fsSL https://antigravity.google/api/releases.json | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.latest?.hub?.version || "");')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ -z "$VERSION" ]; then
+            echo "Could not determine latest version" >&2
+            exit 1
+          fi
+          if [ -f "reports/v${VERSION}-zh-CN.md" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Report for v${VERSION} already exists; skipping."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download official Linux tarball and audit in-memory
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          TAR_URL=$(curl -fsSL https://antigravity.google/docs/getting-started.md | grep -oE 'https://storage\.googleapis\.com/antigravity-public/antigravity-hub/[^)" ]+/linux-x64/Antigravity\.tar\.gz' | head -n 1)
+          if [ -z "$TAR_URL" ]; then
+            echo "Could not resolve Linux tarball URL from getting-started.md" >&2
+            exit 1
+          fi
+          TMPDIR=$(mktemp -d)
+          trap 'rm -rf "$TMPDIR"' EXIT
+          curl -fsSL "$TAR_URL" -o "$TMPDIR/antigravity.tar.gz"
+          tar -xzf "$TMPDIR/antigravity.tar.gz" -C "$TMPDIR"
+          LS_BIN=$(find "$TMPDIR" -type f -name 'language_server' | head -n 1)
+          ASAR=$(find "$TMPDIR" -type f -name 'app.asar' | head -n 1)
+          if [ -z "$LS_BIN" ]; then
+            echo "language_server binary not found inside archive" >&2
+            exit 1
+          fi
+          ASAR_ARGS=()
+          if [ -n "$ASAR" ]; then
+            ASAR_ARGS=(--asar "$ASAR" --check-asar)
+          fi
+          node bin/agy-lqa.mjs --binary "$LS_BIN" "${ASAR_ARGS[@]}" --locale zh-CN --max 100 --out "reports/v${VERSION}-zh-CN.md"
+          node bin/agy-lqa.mjs --binary "$LS_BIN" --locale all --out "reports/v${VERSION}-all-locales.md"
+
+      - name: Commit updated LQA reports (no proprietary assets)
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "reports/v${VERSION}-zh-CN.md" "reports/v${VERSION}-all-locales.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(reports): add Antigravity v${VERSION} 30-locale LQA report"
+            git push
+          fi

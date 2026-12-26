@@ -1,0 +1,57 @@
+name: 'Antigravity i18n LQA Check'
+description: 'Zero-dependency CI quality gate for Chrome i18n locale files (placeholders, cross-locale untranslated leaks, glossary consistency, CJK formatting).'
+branding:
+  icon: 'globe'
+  color: 'blue'
+
+inputs:
+  i18n-dir:
+    description: 'Directory containing Chrome i18n locale JSON files (e.g. en.json, zh-CN.json).'
+    required: true
+  locale:
+    description: 'Target locale code (e.g. zh-CN) or "all" to audit every non-English locale.'
+    required: false
+    default: 'zh-CN'
+  rules:
+    description: 'Optional path to a custom glossary/rules JSON file.'
+    required: false
+    default: ''
+  baseline:
+    description: 'Optional path to a baseline i18n directory for incremental diff.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Fail the check when findings reach severity: p0 | p1 | p2 | none.'
+    required: false
+    default: 'p0'
+  format:
+    description: 'Output format: github | markdown | json | sarif.'
+    required: false
+    default: 'github'
+  out:
+    description: 'Optional output report file path.'
+    required: false
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Antigravity i18n LQA Check
+      shell: bash
+      run: |
+        ARGS=(
+          "--i18n-dir" "${{ inputs.i18n-dir }}"
+          "--locale" "${{ inputs.locale }}"
+          "--format" "${{ inputs.format }}"
+          "--fail-on" "${{ inputs.fail-on }}"
+        )
+        if [ -n "${{ inputs.rules }}" ]; then
+          ARGS+=("--rules" "${{ inputs.rules }}")
+        fi
+        if [ -n "${{ inputs.baseline }}" ]; then
+          ARGS+=("--baseline" "${{ inputs.baseline }}")
+        fi
+        if [ -n "${{ inputs.out }}" ]; then
+          ARGS+=("--out" "${{ inputs.out }}")
+        fi
+        node "${{ github.action_path }}/bin/agy-lqa.mjs" "${ARGS[@]}"

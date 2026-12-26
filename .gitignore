@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache/
+*.log
+.DS_Store
+# Never commit extracted proprietary locale JSON dumps
+extracted-i18n/
+official-i18n/

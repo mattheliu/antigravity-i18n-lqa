@@ -1,0 +1,151 @@
+{
+  "locale": "zh-CN",
+  "description": "Curated LQA glossary, allowlists, and consistency rules for Google Antigravity Simplified Chinese (zh-CN).",
+  "allowUntranslatedExact": [
+    "Ctrl",
+    "Shift",
+    "Alt",
+    "Esc",
+    "Enter",
+    "Tab",
+    "Cmd+Enter",
+    "Ctrl+Enter",
+    "Alt+Enter",
+    "OAuth",
+    "Bearer",
+    "Cookie",
+    "0px",
+    "PRD",
+    "Sidecar",
+    "MCP",
+    "Skill",
+    "Hook",
+    "Fork",
+    "Gemini Enterprise",
+    "Gemini platform API",
+    "Basic",
+    "Jetski Chat"
+  ],
+  "allowUntranslatedRegex": [
+    "^\\$[A-Z0-9_]+\\$\\s*(KB|MB|GB|TB|ms|s|\\(CLI\\)|\\(MCP\\))$",
+    "^WSL:\\s*\\$[A-Z0-9_]+\\$$",
+    "^Gemini\\s+\\$[A-Z0-9_]+\\$$",
+    "^[A-Z0-9._+-]{1,8}$"
+  ],
+  "ignoreDuplicateEn": [
+    "S",
+    "M",
+    "T",
+    "W",
+    "F",
+    "Next",
+    "Back",
+    "New",
+    "Open",
+    "Show",
+    "Read",
+    "View",
+    "Edit",
+    "Done",
+    "Preview",
+    "Global",
+    "Dismiss",
+    "Copy code",
+    "Foreground",
+    "Raw"
+  ],
+  "glossary": [
+    {
+      "id": "term-agent",
+      "term": "Agent",
+      "enPattern": "\\bAgent\\b",
+      "preferred": ["智能体"],
+      "discouraged": ["代理"],
+      "excludeZhSubstrings": ["子代理", "代理服务器", "HTTP 代理", "网络代理"],
+      "excludeEnPattern": "\\b(proxy|user[- ]agent)\\b",
+      "severity": "p1",
+      "note": "Official zh-CN uses '智能体' in 230+ places; avoid mixing '代理' (ambiguous with Proxy)."
+    },
+    {
+      "id": "term-subagent",
+      "term": "Subagent",
+      "enPattern": "\\bSubagents?\\b",
+      "preferred": ["子智能体"],
+      "discouraged": ["子代理"],
+      "severity": "p1",
+      "note": "Official zh-CN predominantly uses '子智能体'; unify stray '子代理' occurrences."
+    },
+    {
+      "id": "term-side-question",
+      "term": "Side Question",
+      "enPattern": "\\bSide Questions?\\b",
+      "variants": ["侧边提问", "支线提问", "分支问题"],
+      "severity": "p1",
+      "note": "The /btw Side Question feature splits across 3 different names ('侧边提问' / '支线提问' / '分支问题')."
+    },
+    {
+      "id": "term-orchestrator",
+      "term": "Orchestrator",
+      "enPattern": "\\bOrchestrator\\b",
+      "variants": ["Orchestrator", "编排器"],
+      "severity": "p1",
+      "note": "Split ~50/50 between 'Orchestrator' and '编排器', including duplicate strings for Settings & Model."
+    },
+    {
+      "id": "term-sandbox",
+      "term": "Sandbox",
+      "enPattern": "\\bsandbox\\b",
+      "preferred": ["沙箱"],
+      "discouraged": ["沙盒"],
+      "severity": "p1",
+      "note": "Official zh-CN predominantly uses '沙箱'; unify stray '沙盒' occurrences."
+    },
+    {
+      "id": "term-skill",
+      "term": "Skill",
+      "enPattern": "\\bskills?\\b",
+      "preferred": ["Skill", "skill"],
+      "discouraged": ["技能"],
+      "severity": "p1",
+      "note": "Official zh-CN keeps 'Skill'/'skill' in almost all places; only a couple strings translate it as '技能'."
+    },
+    {
+      "id": "term-add-to-chat",
+      "term": "Add to Chat",
+      "enPattern": "\\bAdd to Chat\\b",
+      "preferred": ["添加到对话"],
+      "discouraged": ["添加到聊天"],
+      "severity": "p2",
+      "note": "Primary UI uses '对话' for Chat/Conversation; unify '添加到聊天' to '添加到对话'."
+    },
+    {
+      "id": "term-this-computer",
+      "term": "This Computer",
+      "enPattern": "^This [Cc]omputer$",
+      "variants": ["此计算机", "本机", "这台电脑"],
+      "severity": "p2",
+      "note": "Three different translations for the same device label."
+    },
+    {
+      "id": "term-pin",
+      "term": "Pin",
+      "enPattern": "\\b(Pin|Unpin|Pinned)\\b",
+      "variants": ["固定", "置顶"],
+      "severity": "p2",
+      "note": "Conversation pinning mixes '固定' and '置顶'."
+    }
+  ],
+  "pronounCheck": {
+    "enabled": true,
+    "preferred": "您",
+    "discouraged": "你",
+    "severity": "p1",
+    "note": "Official zh-CN uses polite '您' consistently (>99%); stray '你' breaks tone consistency."
+  },
+  "communityIgnoreExact": [
+    "Pay As You Go",
+    "Disabled",
+    "Learn more",
+    "Unauthenticated"
+  ]
+}

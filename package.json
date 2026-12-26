@@ -1,0 +1,49 @@
+{
+  "name": "antigravity-i18n-lqa",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI & CI quality gate for auditing Google Antigravity multi-language (30 locales) Chrome i18n translations.",
+  "type": "module",
+  "bin": {
+    "agy-lqa": "./bin/agy-lqa.mjs",
+    "antigravity-i18n-lqa": "./bin/agy-lqa.mjs"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lqa": "node bin/agy-lqa.mjs",
+    "lqa:ci": "node bin/agy-lqa.mjs --format github --fail-on p0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "antigravity",
+    "i18n",
+    "l10n",
+    "lqa",
+    "localization",
+    "chrome-i18n",
+    "cli",
+    "github-action",
+    "zh-cn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mattheliu/antigravity-i18n-lqa.git"
+  },
+  "homepage": "https://github.com/mattheliu/antigravity-i18n-lqa#readme",
+  "bugs": {
+    "url": "https://github.com/mattheliu/antigravity-i18n-lqa/issues"
+  },
+  "license": "MIT"
+}
